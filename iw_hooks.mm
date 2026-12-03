@@ -1,11 +1,11 @@
 // iw_hooks.mm
-#include <sys/time.h>
 #include "iw_core.h"
 #include "iw_offsets.h"
 #include "iw_hookglue.h"
 #include <pthread.h>
 #include <unistd.h>
 #include <random>
+#include <sys/time.h>
 
 namespace iw {
 
