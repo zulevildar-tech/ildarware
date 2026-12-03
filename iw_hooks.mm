@@ -119,7 +119,6 @@ static void pickup_tick() {
     }
 }
 
-static void* tick_loop(void*) {
     uint64_t last = mach_absolute_time();
     mach_timebase_info_data_t tb; mach_timebase_info(&tb);
     for (;;) {
