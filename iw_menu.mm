@@ -46,7 +46,6 @@ static UIColor* DIM(void)   { return [UIColor colorWithWhite:0.55 alpha:1.0]; }
 @property (nonatomic, assign) float mn, mx;
 @property (nonatomic, strong) UILabel* lab;
 @property (nonatomic, copy) NSString* title;
-@property (nonatomic, copy) NSString* (*fmt)(float);
 @end
 @implementation IWSlide
 - (instancetype)initWithTitle:(NSString*)t bind:(float*)b mn:(float)mn mx:(float)mx {
