@@ -9,27 +9,35 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Setup Dobby and Fishhook
+      - name: Fetch Dobby and fishhook
         run: |
-          git clone https://github.com/jmpews/Dobby.git
-          cd Dobby && bash build.sh --platform ios --arch arm64
-          cd ..
+          git clone --recursive https://github.com/jmpews/Dobby.git
           git clone https://github.com/facebook/fishhook.git
 
-      - name: Build Dylib
+      - name: Build Dobby
         run: |
+          cd Dobby
+          bash build.sh --platform ios --arch arm64
+          cd ..
+
+      - name: Build fishhook
+        run: |
+          xcrun -sdk iphoneos clang -c -O2 -arch arm64 fishhook/fishhook.c -o fishhook.o
+
+      - name: Build dylib
+        run: |
+          DOBBY_LIB=$(find Dobby -name 'libdobby.a' | head -n 1)
           xcrun -sdk iphoneos clang++ -shared -dynamiclib -fobjc-arc -O2 -std=c++17 \
             -arch arm64 -mios-version-min=14.0 -DIW_SIDELOAD=1 \
-            iw_*.mm fishhook/fishhook.c \
-            -I. -IDobby/include \
-            -o ildarware.dylib \
+            iw_entry.mm iw_hooks.mm iw_scan.mm iw_esp.mm iw_menu.mm iw_antiban.mm \
+            fishhook.o -I. -IDobby/include -o ildarware.dylib \
             -framework UIKit -framework Foundation -framework CoreGraphics \
-            Dobby/build/libdobby.a
+            "$DOBBY_LIB"
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: ildarware-dylib
           path: ildarware.dylib
