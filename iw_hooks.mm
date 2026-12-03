@@ -1,4 +1,5 @@
 // iw_hooks.mm
+#include <sys/time.h>
 #include "iw_core.h"
 #include "iw_offsets.h"
 #include "iw_hookglue.h"
