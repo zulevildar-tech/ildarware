@@ -85,7 +85,7 @@ static UIColor* DIM(void)   { return [UIColor colorWithWhite:0.55 alpha:1.0]; }
     UIBezierPath* fl = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(6, 28, w*f, 10) cornerRadius:5];
     [ACC() setFill]; [fl fill];
     CGContextRef c = UIGraphicsGetCurrentContext();
-    CGContextSetFillColorWithColor(c, [ACC() CGColor];
+    CGContextSetFillColorWithColor(c, [ACC() CGColor]);
     CGContextFillEllipseInRect(c, CGRectMake(6 + w*f - 7, 26, 14, 14));
 }
 @end
