@@ -8,6 +8,7 @@
 #include <vector>
 #include <mach/mach.h>
 #include <mach-o/loader.h>
+#include <mach-o/dyld.h>
 #include <dlfcn.h>
 #include <UIKit/UIKit.h>
 
