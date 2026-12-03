@@ -3,9 +3,11 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <cstdio>
 #include <string>
 #include <vector>
 #include <mach/mach.h>
+#include <mach-o/loader.h>
 #include <dlfcn.h>
 #include <UIKit/UIKit.h>
 
@@ -31,6 +33,12 @@ enum Bone : int {
     B_LSHO, B_LELB, B_LHAND, B_RSHO, B_RELB, B_RHAND,
     B_LTHIGH, B_LKNEE, B_LFOOT, B_RTHIGH, B_RKNEE, B_RFOOT, B_COUNT
 };
+
+} // namespace iw
+
+#include "iw_offsets.h"
+
+namespace iw {
 
 struct PlayerInfo {
     uint64_t pawn = 0;
@@ -62,40 +70,4 @@ struct LegitConfig {
 };
 
 struct VisualConfig {
-    bool boxes=true, skeletons=true, tracers=true;
-    bool hp=true, names=true, chinaHat=true, showFov=false;
-};
-
-struct MiscConfig {
-    bool  speedHack  = true;
-    float speedMult  = 1.35f;
-    bool  autoPickup = true;
-    bool  antiBan    = true;
-};
-
-struct State {
-    RageConfig   rage;
-    LegitConfig  legit;
-    VisualConfig visual;
-    MiscConfig   misc;
-    bool         menuOpen = false;
-};
-
-extern State g;
-
-extern std::vector<PlayerInfo> g_cache;
-extern FMatrix  g_view;
-extern Vec3     g_camLoc;
-extern int      g_localTeam;
-extern uint64_t g_localPawn;
-extern float    g_screenW, g_screenH;
-
-inline int bone_for_hitbox(Hitbox h) {
-    switch (h) {
-        case Hitbox::Head: return B_HEAD;
-        case Hitbox::Neck: return B_NECK;
-        default:           return B_CHEST;
-    }
-}
-
-} // namespace iw
+    bool boxes=true, skeletons=true, tr
