@@ -1,7 +1,7 @@
 // iw_hooks.mm
 #include "iw_core.h"
 #include "iw_offsets.h"
-#import <substrate/MobileSubstrate.h>
+#include "iw_hookglue.h"
 #include <pthread.h>
 #include <unistd.h>
 #include <random>
