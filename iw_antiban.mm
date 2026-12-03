@@ -1,7 +1,7 @@
 // iw_antiban.mm
 #include "iw_core.h"
 #include "iw_offsets.h"
-#import <substrate/MobileSubstrate.h>
+#include "iw_hookglue.h"
 #include <fishhook/fishhook.h>
 #include <sys/sysctl.h>
 #include <dlfcn.h>
