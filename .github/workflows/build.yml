@@ -1,0 +1,35 @@
+name: Build Dylib
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Dobby and Fishhook
+        run: |
+          git clone https://github.com/jmpews/Dobby.git
+          cd Dobby && bash build.sh --platform ios --arch arm64
+          cd ..
+          git clone https://github.com/facebook/fishhook.git
+
+      - name: Build Dylib
+        run: |
+          xcrun -sdk iphoneos clang++ -shared -dynamiclib -fobjc-arc -O2 -std=c++17 \
+            -arch arm64 -mios-version-min=14.0 -DIW_SIDELOAD=1 \
+            iw_*.mm fishhook/fishhook.c \
+            -I. -IDobby/include \
+            -o ildarware.dylib \
+            -framework UIKit -framework Foundation -framework CoreGraphics \
+            Dobby/build/libdobby.a
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: ildarware-dylib
+          path: ildarware.dylib
