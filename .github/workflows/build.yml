@@ -18,9 +18,13 @@ jobs:
 
       - name: Build Dobby
         run: |
-          cd Dobby
-          bash build.sh --platform ios --arch arm64
-          cd ..
+          cmake -S Dobby -B Dobby/build \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_SYSTEM_PROCESSOR=arm64 \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+            -DDOBBY_GENERATE_SHARED=OFF
+          cmake --build Dobby/build --config Release -j4
 
       - name: Build fishhook
         run: |
@@ -28,9 +32,10 @@ jobs:
 
       - name: Build dylib
         run: |
-          DOBBY_LIB=$(find Dobby -name 'libdobby.a' | head -n 1)
+          DOBBY_LIB=$(find Dobby/build -name 'libdobby.a' | head -n 1)
+          echo "using $DOBBY_LIB"
           xcrun -sdk iphoneos clang++ -shared -dynamiclib -fobjc-arc -O2 -std=c++17 \
-            -arch arm64 -mios-version-min=14.0 -DIW_SIDELOAD=1 \
+            -arch arm64 -miphoneos-version-min=14.0 -DIW_SIDELOAD=1 \
             iw_entry.mm iw_hooks.mm iw_scan.mm iw_esp.mm iw_menu.mm iw_antiban.mm \
             fishhook.o -I. -IDobby/include -o ildarware.dylib \
             -framework UIKit -framework Foundation -framework CoreGraphics \
