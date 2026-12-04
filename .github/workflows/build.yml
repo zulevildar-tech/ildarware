@@ -28,7 +28,7 @@ jobs:
 
       - name: Build fishhook
         run: |
-          xcrun -sdk iphoneos clang -c -O2 -arch arm64 fishhook/fishhook.c -o fishhook.o
+          xcrun -sdk iphoneos clang -c -O2 -arch arm64 -miphoneos-version-min=14.0 fishhook/fishhook.c -o fishhook.o
 
       - name: Build dylib
         run: |
@@ -38,7 +38,7 @@ jobs:
             -arch arm64 -miphoneos-version-min=14.0 -DIW_SIDELOAD=1 \
             iw_entry.mm iw_hooks.mm iw_scan.mm iw_esp.mm iw_menu.mm iw_antiban.mm \
             fishhook.o -I. -IDobby/include -o ildarware.dylib \
-            -framework UIKit -framework Foundation -framework CoreGraphics \
+            -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore \
             "$DOBBY_LIB"
 
       - name: Upload Artifact
