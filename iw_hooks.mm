@@ -29,8 +29,6 @@ static bool h_fire(uint64_t weapon, Vec3* from, Vec3* to, uint64_t params) {
     return true;
 }
 
-// Server fights client velocity: back off. Clean ticks: creep back up.
-// Flat multipliers get flagged; adaptive ones ride under the correction threshold.
 struct SpeedCtl {
     float eff = 1.f;
     float base = 0.f;
@@ -56,14 +54,16 @@ struct SpeedCtl {
 };
 static SpeedCtl g_speed;
 
-static void legit_tick(float dt) {
+static void legit_tick(float) {
     if (!g.legit.enabled) return;
     uint64_t ctrl = local_controller();
     if (!ctrl) return;
 
-    const PlayerInfo* t = nullptr;
-    float bestAng = g.legit.fov;
     FRot cur = mem::rd<FRot>(ctrl + off::kControlRotation);
+    float bestAng = g.legit.fov;
+    bool  have = false;
+    float wantYaw = 0.f, wantPitch = 0.f;
+
     for (auto& p : g_cache) {
         if (p.team == g_localTeam) continue;
         if (g.legit.visibleOnly && !p.visible) continue;
@@ -78,18 +78,14 @@ static void legit_tick(float dt) {
         while (dy < -180.f) dy += 360.f;
         float dp = pitch - cur.pitch;
         float ang = sqrtf(dy*dy + dp*dp);
-        if (ang < bestAng) { bestAng = ang; t = &p;
-            (void)dt;
-            static FRot want; want.yaw = yaw; want.pitch = pitch;
-            FRot delta{ dp / g.legit.smooth, dy / g.legit.smooth, 0 };
-            std::uniform_real_distribution<float> n(-0.15f, 0.15f);
-            cur.pitch += delta.pitch + n(g_rng);
-            cur.yaw   += delta.yaw   + n(g_rng);
-            mem::wr<FRot>(ctrl + off::kControlRotation, cur);
-            (void)want;
-        }
+        if (ang < bestAng) { bestAng = ang; have = true; wantYaw = dy; wantPitch = dp; }
     }
-    (void)t;
+    if (!have) return;
+
+    std::uniform_real_distribution<float> n(-0.15f, 0.15f);
+    cur.pitch += wantPitch / g.legit.smooth + n(g_rng);
+    cur.yaw   += wantYaw   / g.legit.smooth + n(g_rng);
+    mem::wr<FRot>(ctrl + off::kControlRotation, cur);
 }
 
 typedef void (*PickupFn)(uint64_t pawn, uint32_t itemId, uint64_t item);
@@ -119,11 +115,17 @@ static void pickup_tick() {
     }
 }
 
-    uint64_t last = mach_absolute_time();
-    mach_timebase_info_data_t tb; mach_timebase_info(&tb);
+static double now_sec() {
+    timeval tv;
+    gettimeofday(&tv, nullptr);
+    return tv.tv_sec + tv.tv_usec * 1e-6;
+}
+
+static void* tick_loop(void*) {
+    double last = now_sec();
     for (;;) {
-        uint64_t now = mach_absolute_time();
-        float dt = (float)((now - last) * tb.numer / tb.denom) / 1e9f;
+        double now = now_sec();
+        float dt = (float)(now - last);
         last = now;
         if (dt > 0.25f) dt = 0.25f;
 
@@ -140,11 +142,9 @@ static void pickup_tick() {
 void install_hooks() {
     resolve_trace();
 
-    // Weapon trace calc, 3.2.0 sig. Rescan per patch.
     uintptr_t fire = find_pattern("F8 5F 01 A9 F6 57 02 A9 F4 4F 03 A9 FD 7B 04 A9");
     if (fire) MSHookFunction((void*)fire, (void*)h_fire, (void**)&o_fire);
 
-    // Pickup RPC server-side entry, 3.2.0 sig.
     g_pickup = (PickupFn)find_pattern("FF 83 01 D1 FC 67 04 A9 FA 67 05 A9 F8 67 06 A9");
 
     pthread_t th;
