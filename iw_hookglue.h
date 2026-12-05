@@ -1,8 +1,6 @@
 // iw_hookglue.h
 #pragma once
-#if IW_SIDELOAD
-#include <dobby.h>
-#define MSHookFunction(a, b, c) DobbyHook((void*)(a), (void*)(b), (void**)(c))
-#else
-#import <substrate/MobileSubstrate.h>
-#endif
+// Sideload-safe mode: zero inline code patching.
+// AMFI SIGKILLs any runtime __TEXT write on non-jailbroken iOS.
+// Only fishhook GOT rebinds and heap data writes survive.
+#define MSHookFunction(a, b, c) ((void)0)
