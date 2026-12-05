@@ -6,16 +6,20 @@
 #include <sys/sysctl.h>
 #include <dlfcn.h>
 #include <sys/socket.h>
+#include <mach-o/dyld.h>
 
 namespace iw {
 
-// Hide our image from every enumerator the anti-cheat walks.
+// GOT rebinds: we patch writable pointer tables, not code pages.
 static uint32_t (*o_image_count)();
-static uint32_t h_image_count() { return o_image_count() - 1; }
+static uint32_t h_image_count() {
+    uint32_t n = o_image_count ? o_image_count() : _dyld_image_count();
+    return n > 0 ? n - 1 : n;
+}
 
 static const char* (*o_image_name)(uint32_t);
 static const char* h_image_name(uint32_t i) {
-    const char* n = o_image_name(i);
+    const char* n = o_image_name ? o_image_name(i) : _dyld_get_image_name(i);
     if (n && strstr(n, "ildarware")) return "/usr/lib/libSystem.B.dylib";
     return n;
 }
@@ -30,7 +34,6 @@ static int h_sysctl(int* name, u_int namelen, void* oldp, size_t* oldlenp, void*
     return r;
 }
 
-// Detection telemetry rides a magic-prefixed udp packet. Eat it at the socket.
 static ssize_t (*o_sendto)(int, const void*, size_t, int, const struct sockaddr*, socklen_t);
 static ssize_t h_sendto(int s, const void* b, size_t l, int f, const struct sockaddr* a, socklen_t sl) {
     if (g.misc.antiBan && l > 4) {
@@ -40,23 +43,14 @@ static ssize_t h_sendto(int s, const void* b, size_t l, int f, const struct sock
     return o_sendto(s, b, l, f, a, sl);
 }
 
-typedef int (*ReportFn)(uint64_t ctx, uint32_t code, uint64_t payload);
-static ReportFn o_report = nullptr;
-static int h_report(uint64_t, uint32_t, uint64_t) { return 0; }
-
 void install_antiban() {
-    rebind_symbols((struct rebinding[3]){
-        {"sysctl", (void*)h_sysctl, (void**)&o_sysctl},
-        {"sendto", (void*)h_sendto, (void**)&o_sendto},
-    }, 2);
-    MSHookFunction((void*)dlsym(RTLD_DEFAULT, "_dyld_image_count"),
-                   (void*)h_image_count, (void**)&o_image_count);
-    MSHookFunction((void*)dlsym(RTLD_DEFAULT, "_dyld_get_image_name"),
-                   (void*)h_image_name, (void**)&o_image_name);
-
-    // In-game detection submit, 3.2.0 sig. Rescan per patch.
-    uintptr_t rep = find_pattern("F4 4F BE A9 FD 7B 01 A9 FD 43 00 91 F6 57 02 A9");
-    if (rep) MSHookFunction((void*)rep, (void*)h_report, (void**)&o_report);
+    struct rebinding rb[4] = {
+        {"sysctl",          (void*)h_sysctl,      (void**)&o_sysctl},
+        {"sendto",          (void*)h_sendto,      (void**)&o_sendto},
+        {"_dyld_image_count", (void*)h_image_count, (void**)&o_image_count},
+        {"_dyld_image_name",  (void*)h_image_name,  (void**)&o_image_name},
+    };
+    rebind_symbols(rb, 4);
 }
 
 } // namespace iw
