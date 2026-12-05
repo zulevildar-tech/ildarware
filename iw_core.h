@@ -73,13 +73,16 @@ struct LegitConfig {
 struct VisualConfig {
     bool boxes=true, skeletons=true, tracers=true;
     bool hp=true, names=true, chinaHat=true, showFov=false;
+    bool radar=true, distance=true, crosshair=true, fpsMeter=true;
 };
 
 struct MiscConfig {
     bool  speedHack  = true;
     float speedMult  = 1.35f;
     bool  autoPickup = true;
-    bool  antiBan    = true;
+    bool  antiBan    = true;   // forced, no UI, always on
+    bool  antiLag    = true;
+    bool  autoSave   = true;
 };
 
 struct State {
@@ -98,6 +101,8 @@ extern Vec3     g_camLoc;
 extern int      g_localTeam;
 extern uint64_t g_localPawn;
 extern float    g_screenW, g_screenH;
+extern float    g_localYaw;
+extern int      g_fps;
 
 inline int bone_for_hitbox(Hitbox h) {
     switch (h) {
@@ -213,6 +218,8 @@ inline void refresh_camera() {
     if (!cam) return;
     g_view   = mem::rd<FMatrix>(cam + off::kViewMatrix);
     g_camLoc = { g_view.m[3][0], g_view.m[3][1], g_view.m[3][2] };
+    FRot r = mem::rd<FRot>(ctrl + off::kControlRotation);
+    g_localYaw = r.yaw;
 }
 
 inline void scan_players() {
@@ -284,5 +291,11 @@ inline const PlayerInfo* pick_target(float fovPx) {
     }
     return best;
 }
+
+void config_save();
+void config_load();
+void guard_install();
+bool guard_begin();
+void guard_end();
 
 } // namespace iw
