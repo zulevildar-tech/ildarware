@@ -11,6 +11,8 @@ void iw_menu_start();
 __attribute__((constructor))
 static void iw_boot() {
     dispatch_async(dispatch_get_main_queue(), ^{
+        iw::guard_install();
+        iw::config_load();
         iw::install_antiban();
         iw::install_hooks();
         iw_esp_start();
