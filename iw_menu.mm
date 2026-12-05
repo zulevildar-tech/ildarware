@@ -95,11 +95,11 @@ static UIColor* DIM(void)   { return [UIColor colorWithWhite:0.55 alpha:1.0]; }
     _lab.textColor = DIM();
     _lab.frame = CGRectMake(8, 0, 340, 22);
     [self addSubview:_lab];
-    [self addTarget:self action:@selector(release)
+    [self addTarget:self action:@selector(slideEnd)
       forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside];
     return self;
 }
-- (void)release { if (iw::g.misc.autoSave) iw::config_save(); }
+- (void)slideEnd { if (iw::g.misc.autoSave) iw::config_save(); }
 - (void)updateLab {
     [self setNeedsDisplay];
     NSString* v;
