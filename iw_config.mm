@@ -5,7 +5,7 @@
 namespace iw {
 
 static std::string cfg_path() {
-    NSArray* dirs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectoryDomainMask, NSUserDomainMask, YES);
+    NSArray* dirs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
     std::string p = [[dirs firstObject] UTF8String];
     return p + "/ildarware.cfg";
 }
