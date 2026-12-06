@@ -103,6 +103,8 @@ extern uint64_t g_localPawn;
 extern float    g_screenW, g_screenH;
 extern float    g_localYaw;
 extern int      g_fps;
+extern bool     g_armed;
+
 
 inline int bone_for_hitbox(Hitbox h) {
     switch (h) {
