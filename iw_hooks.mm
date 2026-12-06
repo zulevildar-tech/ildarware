@@ -129,11 +129,13 @@ static void* tick_loop(void*) {
         last = now;
         if (dt > 0.25f) dt = 0.25f;
 
-        refresh_camera();
-        scan_players();
-        g_speed.tick(dt);
-        legit_tick(dt);
-        pickup_tick();
+        if (g_armed) {
+            refresh_camera();
+            scan_players();
+            g_speed.tick(dt);
+            legit_tick(dt);
+            pickup_tick();
+        }
         usleep(8000);
     }
     return nullptr;
